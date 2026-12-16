@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><title>Detector checks</title><h1>Browser checks</h1><pre id=log></pre><iframe src="./index.html" width=375 height=760></iframe>
+<script>
+const frame=document.querySelector('iframe')
+frame.onload=async()=>{
+const a=frame.contentWindow,d=a.document,c=document.createElement('canvas'),g=c.getContext('2d')
+function check(name,ok){log.textContent+=(ok?'PASS ':'FAIL ')+name+'\n'}
+check('Mobile width',d.documentElement.scrollWidth<=375)
+for(const [type,width,patch] of [['png',256,false],['jpeg',512,true],['webp',4200,true]]){
+c.width=width;c.height=256;g.fillStyle='#777';g.fillRect(0,0,width,256)
+if(patch)for(let i=0;i<128;i++){g.fillStyle=i%2?'red':'blue';g.fillRect(i,0,1,128)}
+const blob=await new Promise(r=>c.toBlob(r,'image/'+type,.93))
+await a.inspect(new File([blob],'test.'+type,{type:blob.type}))
+check(type+' dimensions and decoding',!a.result.hidden&&a.view.width===Math.min(width,4096)&&blob.type==='image/'+type)
+const pixels=a.view.getContext('2d').getImageData(0,0,100,100).data
+check(type+' map contrast',patch?pixels.some((v,i)=>i%4===0&&v>40):a.finding.textContent.includes('inconclusive'))
+a.original.click();check(type+' original',a.caption.textContent.startsWith('Original'))
+a.reset.click()
+}
+await a.inspect(new File(['broken'],'broken.jpg',{type:'image/jpeg'}))
+check('Reject corrupt input',a.result.hidden&&a.error.textContent.includes('readable'))
+a.historyBtn.click();check('History',a.logs.textContent.includes('test.jpeg'));a.clearBtn.click();check('Clear',!a.logs.textContent.includes('test.jpeg'));a.modal.close()
+}
+</script>

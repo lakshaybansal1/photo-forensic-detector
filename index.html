@@ -1,0 +1,47 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=manifest href="./manifest.webmanifest"><link rel=apple-touch-icon href="./192.png"><meta name=theme-color content="#081114"><title>Photo Forensic Detector</title>
+<style>summary{cursor:pointer;color:#66f0cc}#finding{color:#66f0cc}input[type=range]{max-width:33vw}
+*{box-sizing:border-box}body{background:#081114;color:#eef7f8;font:16px/1.55 system-ui;margin:auto;width:min(1100px,91%)}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:23px 0;border-bottom:1px solid #253539}b{font-size:19px}i{color:#60edd0;font-style:normal}button{font:600 15px system-ui;cursor:pointer;padding:12px 18px;border-radius:8px;background:#132326;border:1px solid #324649;color:inherit}button:hover{border-color:#60edd0}.primary{background:#66f0cc;color:#062b27;border:none;padding:15px 28px}main{padding:55px 0 40px}h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.05em;line-height:1.1;margin:13px 0}p,small,footer{color:#a6bbbe}small,footer{font-size:14px}section{position:relative;isolation:isolate;overflow:hidden;background:#0d1d21;border:1px solid #294448;border-radius:18px;margin-top:32px;padding:36px}#zone{padding:62px 5%;background:radial-gradient(ellipse at right,#104343,#0c191f 75%)}#wave{position:absolute;right:0;bottom:0;width:60%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 35%)}h2{font-size:26px;letter-spacing:-.03em;margin:0 0 12px}#zone small{display:block;margin-top:18px}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:30px;margin:32px 0}article p{margin:7px 0}footer{border-top:1px solid #253539;border-bottom:none}canvas:not(#wave){width:100%;max-height:450px;object-fit:contain;background:#050b0e}dialog{background:#102126;color:white;width:min(510px,94%);border:1px solid #395457;border-radius:15px;padding:30px}dialog::backdrop{background:#000b}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.7 system-ui}#error{color:#ffb594}@media(max-width:700px){#wave{opacity:.35;width:100%}section{padding:18px}main{padding-top:32px}}@media print{body,section{color:black;background:white}header,nav,article,button,#intro{display:none}}
+</style>
+<header><b><i>◈</i> &nbsp; Photo Forensics</b><button id=historyBtn>Session history</button></header>
+<main><div id=intro><i style="font:14px monospace;letter-spacing:2px">IMAGE ANALYSIS</i><h1>Photo Forensic Detector</h1><p>Inspect compression patterns and file details without sending your photo to a server.</p></div>
+<section id=zone><canvas id=wave width=960 height=500></canvas><h2>Drop a photo here</h2><p>JPEG, PNG or WebP · Up to 20 MB</p><input hidden type=file id=file accept="image/jpeg,image/png,image/webp"><button class=primary id=pick>Choose photo</button> <button id=demo>Try sample</button><small>Processed locally in your browser</small></section>
+<div role=status id=error></div>
+<section hidden id=result><nav><h2>Analysis report</h2><button id=reset>New photo</button></nav><p id=finding></p><pre id=info></pre>
+<nav><button id=original>Original</button><button id=mapBtn>Difference map</button><label>Amplification <input id=gain type=range min=1 max=100 value=12><output id=val>12×</output></label></nav><p id=caption></p><canvas id=view></canvas>
+<p>Bright areas changed more after JPEG compression at 90% quality. Texture, sharp edges and previous saves can all cause this. The map cannot establish whether a photo was edited.</p><button onclick="print()">Print / Save PDF</button></section>
+<details style="margin-top:20px"><summary>Install on your phone</summary><p>On iPhone open in Safari, tap Share, then Add to Home Screen. On Android open the Chrome menu and choose Install app or Add to Home screen.</p><small id=offline>Online mode</small></details><article><div><b><i>◎</i> &nbsp; File details</b><p>Check dimensions, format and file size.</p></div><div><b><i>▧</i> &nbsp; Error level analysis</b><p>Compare the original with a map of recompression differences.</p></div><div><b><i>↧</i> &nbsp; Local reports</b><p>Save a PDF with the selected view and measurements.</p></div></article></main>
+<footer>Built by Lakshay Bansal <span>Independent edition inspired by a University at Albany team capstone</span></footer>
+<dialog id=modal><h2>Session history</h2><small>Last 10 summaries. Cleared on refresh.</small><pre id=logs></pre><button id=clearBtn>Clear</button> <button onclick="modal.close()">Close</button></dialog>
+<script>
+const w=wave.getContext('2d'),ctx=view.getContext('2d'),records=[]
+for(let j=0;j<95;j++){
+w.beginPath()
+for(let x=0;x<965;x+=4){let y=340+j*2.2-250*Math.exp(-((x-510-j*3)**2)/31000)*Math.exp(-((j-32)**2)/2500)+44*Math.sin(x/93+j/17)+19*Math.cos(x/55-j/15);w.lineTo(x,y)}
+w.strokeStyle='rgba(83,255,214,'+(.24+.55*Math.sin(j/30))+')';w.stroke()}
+let src,diff,busy=false
+function render(map){caption.textContent=map?'Difference map · '+gain.value+'×':'Original · analysis resolution';val.value=gain.value+'×';if(!map)return ctx.putImageData(src,0,0)
+let img=ctx.createImageData(view.width,view.height);for(let i=0;i<diff.length;i++){let v=diff[i]*gain.value;img.data.set([v,v,v,255],4*i)}ctx.putImageData(img,0,0)}
+gain.oninput=mapBtn.onclick=()=>render(true);original.onclick=()=>render(false)
+async function inspect(f){
+if(!f||busy)return;busy=true;error.textContent='Analyzing…'
+try{
+if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20971520)throw Error()
+let a=await createImageBitmap(f),scale=Math.min(1,4096/Math.max(a.width,a.height),Math.sqrt(6000000/(a.width*a.height))),x=view.width=Math.max(1,Math.round(a.width*scale)),y=view.height=Math.max(1,Math.round(a.height*scale))
+ctx.fillStyle='white';ctx.fillRect(0,0,x,y);ctx.drawImage(a,0,0,x,y);src=ctx.getImageData(0,0,x,y)
+let b=await createImageBitmap(await new Promise(r=>view.toBlob(r,'image/jpeg',.9)));ctx.drawImage(b,0,0);let data=ctx.getImageData(0,0,x,y).data,sum=0
+diff=new Float32Array(x*y)
+for(let i=0;i<diff.length;i++){let d=0;for(let k=i*4;k<i*4+3;k++)d+=Math.abs(data[k]-src.data[k]);sum+=diff[i]=d/3}
+const hist=new Uint32Array(256)
+for(const d of diff)hist[Math.round(d)]++
+let q=0,total=hist[0]
+while(total<diff.length*.99)total+=hist[++q]
+finding.textContent=(q<=1?'Very little contrast. This result is inconclusive. ':'99% of pixels changed by about '+q+' RGB levels or less. Brightness is scaled for this image. ')+(scale<1?'Resizing may obscure compression traces. ':'')+(f.type!=='image/jpeg'?'For PNG and WebP this measures conversion to JPEG. Use the original camera JPEG when available.':'Use the original camera file. Screenshots and repeat saves change the pattern.')
+info.textContent=f.name+' · '+f.type+' · '+f.size.toLocaleString()+' bytes\nOriginal '+a.width+' × '+a.height+' · Analyzed '+x+' × '+y+' on white\nMean absolute RGB difference: '+(sum/diff.length).toFixed(2)+' / 255'
+a.close();b.close();records.unshift(info.textContent);records.length=Math.min(records.length,10);gain.value=Math.min(100,Math.round(190/Math.max(1,q)));render(true);zone.hidden=intro.hidden=true;result.hidden=false;error.textContent=''
+}catch{error.textContent='Choose a readable JPEG, PNG or WebP file up to 20 MB.'}finally{busy=false;file.value=''}}
+pick.onclick=()=>file.click();file.onchange=()=>inspect(file.files[0]);zone.ondragover=e=>e.preventDefault();zone.ondrop=e=>{e.preventDefault();inspect(e.dataTransfer.files[0])}
+reset.onclick=()=>{result.hidden=true;zone.hidden=intro.hidden=false;src=diff=null;view.width=1;info.textContent=''}
+historyBtn.onclick=()=>{logs.textContent=records.join('\n\n')||'No analyses yet.';modal.showModal()};clearBtn.onclick=()=>{records.length=0;logs.textContent='No analyses yet.'}
+demo.onclick=()=>wave.toBlob(blob=>inspect(new File([blob],'Sample wave graphic.png',{type:'image/png'})))
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>offline.textContent='Ready for offline use').catch(()=>offline.textContent='Offline setup unavailable')
+</script></html>
