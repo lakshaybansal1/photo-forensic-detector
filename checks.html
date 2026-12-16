@@ -11,7 +11,7 @@ if(patch)for(let i=0;i<128;i++){g.fillStyle=i%2?'red':'blue';g.fillRect(i,0,1,12
 const blob=await new Promise(r=>c.toBlob(r,'image/'+type,.93))
 await a.inspect(new File([blob],'test.'+type,{type:blob.type}))
 check(type+' dimensions and decoding',!a.result.hidden&&a.view.width===Math.min(width,4096)&&blob.type==='image/'+type)
-const pixels=a.view.getContext('2d').getImageData(0,0,100,100).data
+a.mapBtn.click();const pixels=a.view.getContext('2d').getImageData(0,0,100,100).data
 check(type+' map contrast',patch?pixels.some((v,i)=>i%4===0&&v>40):a.finding.textContent.includes('inconclusive'))
 a.original.click();check(type+' original',a.caption.textContent.startsWith('Original'))
 a.reset.click()
@@ -19,5 +19,16 @@ a.reset.click()
 await a.inspect(new File(['broken'],'broken.jpg',{type:'image/jpeg'}))
 check('Reject corrupt input',a.result.hidden&&a.error.textContent.includes('readable'))
 a.historyBtn.click();check('History',a.logs.textContent.includes('test.jpeg'));a.clearBtn.click();check('Clear',!a.logs.textContent.includes('test.jpeg'));a.modal.close()
+for(const [url,expected] of [['https://upload.wikimedia.org/wikipedia/commons/3/39/DALL%C2%B7E_2025-03-26_15.59.28_-_A_realistic_image_of_a_wine_glass_filled_with_red_wine,_placed_on_a_wooden_table._A_fluffy_cat_with_green_eyes_and_a_playful_expression_is_sitting_nex.webp','AI'],['https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg','camera']]){
+try{
+log.textContent+='Testing '+expected+'…\n'
+const r=await fetch(url)
+if(!r.ok)throw Error('Sample HTTP '+r.status)
+const score=await a.classify(await r.blob())
+log.textContent+=a.verdict.textContent+'\n'
+check(expected+' top label',expected==='AI'?score>.5:score<.5)
+check(expected+' strong result',expected==='AI'?score>=.85:score<=.15)
+}catch(e){log.textContent+='Unavailable '+e.message+'\n'}
+}
 }
 </script>
