@@ -1,10 +1,14 @@
-<!doctype html><meta charset=utf-8><title>Video checks</title><h1>Video screening checks</h1><pre id=log></pre><iframe width=375 height=760 src="./index.html?v=4"></iframe><script>
+<!doctype html><meta charset=utf-8><title>Video checks</title><h1>Video screening checks</h1><pre id=log></pre><iframe width=375 height=760 src="./index.html?v=5"></iframe><script>
 const frame=document.querySelector('iframe')
 frame.onload=async()=>{
 const a=frame.contentWindow
 function check(name,ok){log.textContent+=(ok?'PASS ':'FAIL ')+name+'\n'}
 check('Green',a.overall([.1,.15])===0)
-check('Amber',a.overall([.1,.8,.95])===1)
+check('Amber',a.overall([.1,.5,.95])===1)
+check('Moderate AI lean',a.overall([.642,.67,.68])===2)
+check('Moderate camera lean',a.overall([.302,.34,.38])===0)
+check('Red frame prevents green',a.overall([.1,.1,.1,.81])===1)
+check('Close call',a.band(.51)===1)
 check('Red',a.overall([.85,.99,.1])===2)
 check('Missing data',a.overall([])===1)
 await a.inspect(new File(['invalid'],'invalid.webm',{type:'video/webm'}))
