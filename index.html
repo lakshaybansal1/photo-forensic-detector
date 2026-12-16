@@ -1,12 +1,12 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=manifest href="./manifest.webmanifest"><link rel=apple-touch-icon href="./192.png"><meta name=theme-color content="#081114"><title>Photo Forensic Detector</title>
-<style>summary{cursor:pointer;color:#66f0cc}#finding{color:#66f0cc}input[type=range]{max-width:33vw}
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=manifest href="./manifest.webmanifest"><link rel=apple-touch-icon href="./192.png"><meta name=theme-color content="#081114"><title>Photo & Video AI Detector</title>
+<style>#zone button{margin:4px 0}#clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}#clips img{width:100%;height:96px;object-fit:contain}#film{width:100%;max-height:360px;background:black}#videoReport{overflow-wrap:anywhere}progress{width:100%;accent-color:#66f0cc}summary{cursor:pointer;color:#66f0cc}#finding{color:#66f0cc}input[type=range]{max-width:33vw}
 *{box-sizing:border-box}body{background:#081114;color:#eef7f8;font:16px/1.55 system-ui;margin:auto;width:min(1100px,91%)}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:23px 0;border-bottom:1px solid #253539}b{font-size:19px}i{color:#60edd0;font-style:normal}button{font:600 15px system-ui;cursor:pointer;padding:12px 18px;border-radius:8px;background:#132326;border:1px solid #324649;color:inherit}button:hover{border-color:#60edd0}.primary{background:#66f0cc;color:#062b27;border:none;padding:15px 28px}main{padding:55px 0 40px}h1{font-size:clamp(35px,5vw,62px);letter-spacing:-.05em;line-height:1.1;margin:13px 0}p,small,footer{color:#a6bbbe}small,footer{font-size:14px}section{position:relative;isolation:isolate;overflow:hidden;background:#0d1d21;border:1px solid #294448;border-radius:18px;margin-top:32px;padding:36px}#zone{padding:62px 5%;background:radial-gradient(ellipse at right,#104343,#0c191f 75%)}#wave{position:absolute;right:0;bottom:0;width:60%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 35%)}h2{font-size:26px;letter-spacing:-.03em;margin:0 0 12px}#zone small{display:block;margin-top:18px}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:30px;margin:32px 0}article p{margin:7px 0}footer{border-top:1px solid #253539;border-bottom:none}canvas:not(#wave){width:100%;max-height:450px;object-fit:contain;background:#050b0e}dialog{background:#102126;color:white;width:min(510px,94%);border:1px solid #395457;border-radius:15px;padding:30px}dialog::backdrop{background:#000b}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.7 system-ui}#error{color:#ffb594}@media(max-width:700px){#wave{opacity:.35;width:100%}section{padding:18px}main{padding-top:32px}}@media print{body,section{color:black;background:white}header,nav,article,button,#intro{display:none}}
 </style>
-<header><b><i>◈</i> &nbsp; Photo Forensics</b><button id=historyBtn>Compression history</button></header>
-<main><div id=intro><i style="font:14px monospace;letter-spacing:2px">IMAGE ANALYSIS</i><h1>Photo Forensic Detector</h1><p>Check for AI generation on your device. Your photo stays in this browser.</p></div>
-<section id=zone><canvas id=wave width=960 height=500></canvas><h2>Drop a photo here</h2><p>JPEG, PNG or WebP · Up to 20 MB</p><input hidden type=file id=file accept="image/jpeg,image/png,image/webp"><button class=primary id=pick>Choose photo</button> <button id=demo>AI sample</button> <button id=camera>Camera sample</button><small>First scan requires internet · Model from Hugging Face<br>Samples from Wikimedia Commons · <a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:Cat03.jpg">Camera credit and license</a></small></section>
+<header><b><i>◈</i> &nbsp; Media Forensics</b><button id=historyBtn>Compression history</button></header>
+<main><div id=intro><i style="font:14px monospace;letter-spacing:2px">ON-DEVICE ANALYSIS</i><h1>Photo & Video AI Detector</h1><p>Check for AI generation on your device. Photos and videos stay in this browser.</p></div>
+<section id=zone><canvas id=wave width=960 height=500></canvas><h2>Drop a photo or video</h2><p>JPEG, PNG, WebP · 20 MB<br>MP4, MOV, WebM · browser-supported codecs</p><input hidden type=file id=file accept="image/jpeg,image/png,image/webp"><button class=primary id=pick>Choose photo</button> <input hidden type=file id=movie accept="video/*,.mov,.mp4,.webm"><button class=primary id=videoPick>Choose video</button><br> <button id=demo>AI sample</button> <button id=camera>Camera sample</button><small><span style="color:#ff8686">High AI signal</span> · <span style="color:#ffd177">Uncertain</span> · <span style="color:#64e89b">Low AI signal</span><br>First scan requires internet · Model from Hugging Face<br>Samples from Wikimedia Commons · <a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:Cat03.jpg">Camera credit and license</a></small></section>
 <div role=status id=error></div>
-<section hidden id=result><nav><h2>Analysis report</h2><button id=reset>New photo</button></nav><h2 id=verdict role=status style="color:#66f0cc;overflow-wrap:anywhere"></h2><p id=originNote></p><p>Experimental model score, not a probability of authenticity. Real photos can score high and generated images can score low. Editing and compression can affect results.</p><button id=retry>Run AI check again</button><h3>Compression analysis · separate from AI detection</h3><p id=finding></p><pre id=info></pre>
+<section hidden id=videoReport><nav><b>Video screening</b><button id=leave>Cancel</button></nav><p id=clipName></p><h2 role=status id=summary></h2><progress id=bar max=8 value=0></progress><p id=detail></p><video id=film muted playsinline preload=auto></video><p>Experimental frame check only. Audio, motion and unsampled edits are untested. Green cannot verify authenticity.</p><div id=clips></div><details><summary>How colors work</summary><p>Red means a frame scored at least 85% on the image model. Green means 15% or less. The overall result is red when at least half the samples are red, green only when all are green, and amber otherwise. These are display thresholds, not validated probabilities.</p></details><button id=printVideo hidden onclick="print()">Print / Save PDF</button></section><section hidden id=result><nav><h2>Analysis report</h2><button id=reset>New photo</button></nav><h2 id=verdict role=status style="color:#66f0cc;overflow-wrap:anywhere"></h2><p id=originNote></p><p>Experimental model score, not a probability of authenticity. Real photos can score high and generated images can score low. Editing and compression can affect results.</p><button id=retry>Run AI check again</button><h3>Compression analysis · separate from AI detection</h3><p id=finding></p><pre id=info></pre>
 <nav><button id=original>Original</button><button id=mapBtn>Difference map</button><label>Amplification <input id=gain type=range min=1 max=100 value=12><output id=val>12×</output></label></nav><p id=caption></p><canvas id=view></canvas>
 <p>Bright areas changed more after JPEG compression at 90% quality. Texture, sharp edges and previous saves can all cause this. The map cannot establish whether a photo was edited.</p><button onclick="print()">Print / Save PDF</button></section>
 <details style="margin-top:20px"><summary>Install on your phone</summary><p>On iPhone open in Safari, tap Share, then Add to Home Screen. On Android open the Chrome menu and choose Install app or Add to Home screen.</p><small id=offline>Online mode</small></details><article><div><b><i>◎</i> &nbsp; AI detection</b><p>Compare a trained model’s score with possible generator tags.</p></div><div><b><i>▧</i> &nbsp; Error level analysis</b><p>Compare the original with a map of recompression differences.</p></div><div><b><i>↧</i> &nbsp; Local reports</b><p>Save a PDF with the selected view and measurements.</p></div></article></main>
@@ -23,7 +23,7 @@ function render(map){caption.textContent=map?'Difference map · '+gain.value+'×
 let img=ctx.createImageData(view.width,view.height);for(let i=0;i<diff.length;i++){let v=diff[i]*gain.value;img.data.set([v,v,v,255],4*i)}ctx.putImageData(img,0,0)}
 gain.oninput=mapBtn.onclick=()=>render(true);original.onclick=()=>render(false)
 async function inspect(f){
-if(!f||busy)return;busy=true;error.textContent='Analyzing…'
+if(!f||busy||!videoReport.hidden)return;if(f.type.startsWith('video/')||/\.(mov|mp4|webm|m4v)$/i.test(f.name))return scan(f);busy=true;error.textContent='Analyzing…'
 try{
 if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20971520)throw Error()
 let a=await createImageBitmap(f),scale=Math.min(1,4096/Math.max(a.width,a.height),Math.sqrt(6000000/(a.width*a.height))),x=view.width=Math.max(1,Math.round(a.width*scale)),y=view.height=Math.max(1,Math.round(a.height*scale))
@@ -43,8 +43,22 @@ pick.onclick=()=>file.click();file.onchange=()=>inspect(file.files[0]);zone.ondr
 reset.onclick=()=>{serial++;retry.onclick=null;result.hidden=true;zone.hidden=intro.hidden=false;src=diff=null;view.width=1;info.textContent=''}
 historyBtn.onclick=()=>{logs.textContent=records.join('\n\n')||'No analyses yet.';modal.showModal()};clearBtn.onclick=()=>{records.length=0;logs.textContent='No analyses yet.'}
 let classifier,serial=0
+async function scoreImage(file){
+ const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2')
+ env.allowLocalModels=false
+ env.backends.onnx.wasm.numThreads=1
+ classifier??=pipeline('image-classification','onnx-community/ai-image-detect-distilled-ONNX',{dtype:'q8',device:'wasm'})
+ const model=await classifier
+
+ const image=await RawImage.fromBlob(file)
+ const scores=await model(image,{top_k:2})
+ const p=scores.find(s=>s.label==='fake')?.score
+ if(!Number.isFinite(p))throw Error('Invalid model output')
+
+ return p
+}
 async function classify(file){
- const id=++serial
+ verdict.style.color="#eef7f8";const id=++serial
  const show=t=>{if(id===serial) verdict.textContent=t}
  show('Loading AI model… First use downloads model and runtime.')
  originNote.textContent=''
@@ -53,17 +67,9 @@ async function classify(file){
  if(id===serial) originNote.textContent=tag?'Possible AI marker in file header: '+tag[0]+'. This text can be copied or edited. Its authenticity is unverified.':'No recognized generator text in the first 2 MB. Missing metadata cannot rule out AI.'
  }).catch(()=>{})
  try{
- const {pipeline,env,RawImage}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2')
- env.allowLocalModels=false
- env.backends.onnx.wasm.numThreads=1
- classifier??=pipeline('image-classification','onnx-community/ai-image-detect-distilled-ONNX',{dtype:'q8',device:'wasm'})
- const model=await classifier
+ const p=await scoreImage(file)
  if(id!==serial)return
- show('Checking image… This can take a minute.')
- const image=await RawImage.fromBlob(file)
- const scores=await model(image,{top_k:2})
- const p=scores.find(s=>s.label==='fake')?.score
- if(!Number.isFinite(p))throw Error('Invalid model output')
+ verdict.style.color=shade(band(p))
  show((p>=.85?'Leans AI-generated':p<=.15?'Leans photographic':p>.5?'Inconclusive · slight AI lean':p<.5?'Inconclusive · slight camera lean':'Inconclusive')+' · AI score '+(p*100).toFixed(1)+'%')
  return p
  }catch(e){classifier=null;show('AI check unavailable. Connect to the internet and retry. '+e.message)}
@@ -75,4 +81,60 @@ async function example(url,label){
 demo.onclick=()=>example('https://upload.wikimedia.org/wikipedia/commons/3/39/DALL%C2%B7E_2025-03-26_15.59.28_-_A_realistic_image_of_a_wine_glass_filled_with_red_wine,_placed_on_a_wooden_table._A_fluffy_cat_with_green_eyes_and_a_playful_expression_is_sitting_nex.webp','DALL·E sample.webp')
 camera.onclick=()=>example('https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg','Cat03.jpg')
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>offline.textContent='Offline compression tools ready · AI may require internet').catch(()=>offline.textContent='Offline setup unavailable')
+
+const shade=k=>['#64e89b','#ffd177','#ff8686'][k]
+function band(p){return p>=.85?2:p<=.15?0:1}
+function overall(ps){return !ps.length?1:ps.filter(p=>band(p)===2).length>=ps.length/2?2:ps.every(p=>band(p)===0)?0:1}
+const labels=['Low AI signal','Uncertain','High AI signal']
+let sourceURL
+videoPick.onclick=()=>movie.click()
+movie.onchange=()=>{const f=movie.files[0];movie.value='';if(f&&!busy)scan(f)}
+function release(){film.pause();film.removeAttribute('src');film.load();if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null}
+leave.onclick=()=>{serial++;release();clips.replaceChildren();videoReport.hidden=true;zone.hidden=intro.hidden=false}
+function mediaEvent(kind,start){
+ return new Promise((resolve,reject)=>{
+ const done=e=>{clearTimeout(timer);film.removeEventListener(kind,done);film.removeEventListener('error',done);e?.type===kind?resolve():reject(Error('Video could not be decoded. Try an H.264 MP4.'))}
+ const timer=setTimeout(done,20000)
+ film.addEventListener(kind,done);film.addEventListener('error',done);start()
+ })
+}
+async function scan(f){
+ const id=++serial
+ zone.hidden=intro.hidden=printVideo.hidden=true;videoReport.hidden=false;film.controls=false
+ clips.replaceChildren();bar.value=0;error.textContent=detail.textContent='';leave.textContent='Cancel'
+ clipName.textContent=f.name;summary.style.color='#eef7f8';summary.textContent='Opening video…'
+ try{
+ sourceURL=URL.createObjectURL(f)
+ await mediaEvent('loadedmetadata',()=>film.src=sourceURL)
+ if(id!==serial)return
+ const dur=film.duration
+ if(!Number.isFinite(dur)||dur<.25)throw Error('Choose a seekable video at least 0.25 seconds long.')
+ const n=bar.max=Math.min(8,Math.max(2,Math.floor(dur*3)))
+ const c=document.createElement('canvas'),ctx=c.getContext('2d'),ps=[]
+ const scale=Math.min(1,768/Math.max(film.videoWidth,film.videoHeight))
+ c.width=Math.max(1,Math.round(film.videoWidth*scale));c.height=Math.max(1,Math.round(film.videoHeight*scale))
+ for(let j=0;j<n;j++){
+ const time=dur*(j+.5)/n
+ summary.textContent='Scanning frame '+(j+1)+' of '+n
+ detail.textContent=j?'Scoring evenly spaced samples…':'Loading model and checking first frame. This may take a minute.'
+ await mediaEvent('seeked',()=>film.currentTime=time)
+ if(id!==serial)return
+ ctx.drawImage(film,0,0,c.width,c.height)
+ const blob=await new Promise(r=>c.toBlob(r))
+ const p=await scoreImage(blob)
+ if(id!==serial)return
+ ps.push(p);bar.value=j+1
+ const btn=document.createElement('button'),img=new Image()
+ img.src=c.toDataURL('image/jpeg',.7);img.alt='';btn.style.color=shade(band(p))
+ btn.append(img,time.toFixed(2)+'s · '+(p*100).toFixed(1)+'%',document.createElement('br'),labels[band(p)])
+ btn.disabled=true;btn.onclick=()=>{film.pause();film.currentTime=time};clips.append(btn)
+ }
+ const k=overall(ps)
+ summary.textContent=labels[k]+' in sampled frames';summary.style.color=shade(k)
+ detail.textContent=ps.filter(p=>band(p)===2).length+' high · '+ps.filter(p=>band(p)===1).length+' uncertain · '+ps.filter(p=>band(p)===0).length+' low. Select a frame to review it.'
+ for(const btn of clips.children)btn.disabled=false
+ film.controls=true;film.currentTime=0;printVideo.hidden=false
+ }catch(e){if(id!==serial)return;classifier=null;summary.textContent='No video verdict';detail.textContent=e.message+' Check your connection and try again.';release()}
+ finally{if(id===serial)leave.textContent='New scan'}
+}
 </script></html>

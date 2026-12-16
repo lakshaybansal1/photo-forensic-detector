@@ -1,4 +1,4 @@
-# Photo Forensic Detector
+# Photo & Video AI Detector
 
 [Open the app](https://lakshaybansal1.github.io/photo-forensic-detector/) · [Run browser checks](https://lakshaybansal1.github.io/photo-forensic-detector/checks.html)
 
@@ -9,3 +9,6 @@ The browser compares decoded pixels with a 90% quality JPEG recompression. It di
 Open in Safari or Chrome and choose Add to Home Screen. For local testing serve this directory on localhost with python -m http.server and open checks.html.
 
 AI detection uses [a distilled ViT](https://huggingface.co/onnx-community/ai-image-detect-distilled-ONNX) via Transformers.js. The fake class score is uncalibrated. Thresholds 15% and 85% are display heuristics. External resources include jsDelivr, Hugging Face and optional Wikimedia Commons samples. The two examples are smoke tests only.
+
+
+[Run video checks](./video-checks.html) with a generated FFmpeg test pattern. Video mode applies the still-image model to 2–8 evenly spaced frames. Red requires at least half of samples at or above 0.85, green requires all at or below 0.15. Other results are amber. No temporal, audio or identity analysis is performed. Accuracy on AI video has not been established.
