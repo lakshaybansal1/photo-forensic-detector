@@ -1,8 +1,14 @@
-<!doctype html><meta charset=utf-8><title>Video checks</title><h1>Video screening checks</h1><pre id=log></pre><iframe width=375 height=760 src="./index.html?v=6"></iframe><script>
+<!doctype html><meta charset=utf-8><title>Video checks</title><h1>Video screening checks</h1><pre id=log></pre><iframe width=375 height=760 src="./index.html?v=7"></iframe><script>
 const frame=document.querySelector('iframe')
 frame.onload=async()=>{
 const a=frame.contentWindow
 function check(name,ok){log.textContent+=(ok?'PASS ':'FAIL ')+name+'\n'}
+const tabs=a.document.querySelectorAll('[data-mode]')
+for(const [i,label] of ['Photo','Video','Instagram'].entries()){
+tabs[i].click()
+check(label+' layout',a.document.documentElement.scrollWidth<=375&&[a.pick,a.videoPick,a.igUrl][i].getBoundingClientRect().width>0)
+}
+tabs[0].click()
 check('Reel link',a.instagramLink('https://www.instagram.com/reel/AbC123/?igsh=x')==='https://www.instagram.com/reel/AbC123/')
 check('Post link',a.instagramLink('instagram.com/p/AbC123').endsWith('/p/AbC123/'))
 let rejected=false;try{a.instagramLink('https://instagram.com.example.com/p/abc')}catch{rejected=true}check('Reject lookalike',rejected)
