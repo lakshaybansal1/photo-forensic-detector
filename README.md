@@ -12,3 +12,6 @@ AI detection uses [a distilled ViT](https://huggingface.co/onnx-community/ai-ima
 
 
 [Run video checks](./video-checks.html) with a generated FFmpeg test pattern. Video mode applies the still-image model to 2–8 evenly spaced frames. Video color requires the mean and a strict majority of frames to agree. Any red frame blocks green. Other results are amber. No temporal, audio or identity analysis is performed. Accuracy on AI video has not been established.
+
+
+Instagram links are references only. Open the post and share a single browser tab on supported desktops, or select a saved copy. Review the crop before sampling. Six frames are captured locally over approximately six seconds. No audio, automatic media retrieval or link-to-file verification. Screen capture and overlays can distort results.
